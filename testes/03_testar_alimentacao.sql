@@ -2,7 +2,7 @@
 begin;
 insert into auth.users values ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000b2');
 do $$ begin
-  assert (select count(*) from public.receitas) = 14, 'deveria haver 14 receitas';
+  assert (select count(*) from public.receitas) = 18, 'deveria haver 18 receitas';
   assert (select count(*) from public.receitas r where not exists
     (select from public.receita_ingredientes i where i.receita_id = r.id)) = 0, 'receita sem ingrediente';
   assert (select count(*) from public.alimentos a where not exists
