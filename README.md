@@ -1,14 +1,27 @@
 # Ficha de treino
 
-Projeto de dados de ponta a ponta: um aplicativo de treino grava no Supabase (PostgreSQL), o dbt transforma em modelo estrela e o resultado responde perguntas sobre constância, evolução e desconforto.
+[![testes](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml/badge.svg)](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml)
+
+Projeto de dados de ponta a ponta para acompanhar um programa de calistenia de 20 dias. Um aplicativo registra os treinos no Supabase (PostgreSQL), o dbt transforma os registros em um modelo estrela e um painel mostra constância, evolução e desconforto.
+
+**Tecnologias:** PostgreSQL 17, Supabase, dbt, SQL, Python, GitHub Actions e Power BI (próxima fase).
+
+## O problema
+
+O controle começou em uma planilha. Ela mostrava o que foi feito, mas não respondia bem:
+
+- Estou cumprindo o programa? Em quais semanas atraso?
+- As séries feitas acompanham as previstas em cada exercício?
+- A carga está evoluindo?
+- O desconforto no joelho muda conforme o treino?
 
 ## Arquitetura
 
 ```mermaid
 flowchart LR
   A[Aplicativo no celular] -->|login e RLS| B[(Supabase<br>schema public)]
-  B --> C[dbt staging]
-  C --> D[dbt marts<br>fatos e dimensões]
+  B --> C[dbt staging<br>5 views]
+  C --> D[dbt marts<br>6 tabelas]
   D --> E[Power BI]
   G[GitHub Actions] -.testa a cada push.-> B
   G -.-> D
@@ -19,34 +32,94 @@ flowchart LR
 | Transacional | `supabase/migrations` | Tabelas, restrições e segurança por linha |
 | Staging | `dbt/models/staging` | Renomeia e padroniza, uma view por tabela |
 | Marts | `dbt/models/marts` | Fatos, dimensões e resumo semanal |
-| Qualidade | `testes`, `dbt/tests` | RLS, integridade, conciliação com a origem |
+| Qualidade | `testes`, `dbt/tests` | Segurança, integridade e conciliação com a origem |
 
-## Situação
+## Modelo de dados
 
-- [x] Modelo do banco, segurança e carga do catálogo
-- [x] Camada dbt com testes
-- [x] Integração contínua escrita
-- [ ] Projeto no Supabase
-- [ ] Aplicativo ligado ao banco
-- [ ] Painel no Power BI
+### Banco do aplicativo
 
-## Rodar os testes
+```mermaid
+erDiagram
+  treinos ||--o{ exercicios : contem
+  treinos ||--o{ programacao : agenda
+  programacao ||--o| sessoes : realiza
+  sessoes ||--o{ sessao_exercicios : detalha
+  exercicios ||--o{ sessao_exercicios : registra
+```
+
+| Tabela | Uma linha é |
+|---|---|
+| `treinos` | Um tipo de treino do ciclo semanal, ou o aquecimento |
+| `exercicios` | Um exercício, com séries, repetições, orientação e vídeo |
+| `programacao` | Um dia do programa de uma pessoa |
+| `sessoes` | Um treino feito, com data, dificuldade e dor de 0 a 10 |
+| `sessao_exercicios` | As séries e a carga de um exercício em uma sessão |
+
+### Camada analítica
+
+| Modelo | Grão |
+|---|---|
+| `fct_treinos` | Um dia programado por pessoa, feito ou não |
+| `fct_series` | Um exercício por sessão realizada |
+| `dim_treino`, `dim_exercicio`, `dim_calendario` | Um treino, um exercício, um dia |
+| `agg_semana` | Uma semana do programa por pessoa |
+
+| Indicador | Cálculo |
+|---|---|
+| Adesão | treinos feitos ÷ treinos previstos |
+| Atraso médio | média de data do treino − data prevista, em dias |
+| Dor média | média das sessões com dor informada; em branco não conta como zero |
+
+## Segurança e qualidade
+
+- **RLS em todas as tabelas:** cada pessoa só acessa os próprios registros, e quem não fez login não lê nada.
+- **Teste de isolamento:** uma segunda pessoa tenta ler, apagar e gravar dados da primeira, e o banco precisa impedir.
+- **17 testes no dbt:** unicidade, nulos, relacionamentos, valores aceitos e conciliação de sessões com a origem.
+- **Integração contínua:** cada push recria o banco do zero, com dados fictícios, e roda tudo.
+
+## Como rodar
 
 Precisa de PostgreSQL 17 no PATH, Python 3.12 e bash (no Windows, Git Bash).
 
 ```bash
+git clone https://github.com/naldorss/ficha-treino.git
+cd ficha-treino
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # Linux/Mac: .venv/bin/python
 bash testes/rodar.sh
 ```
 
-`requirements.txt` lista todas as ferramentas Python, com versões fixas: dbt, conexão com o PostgreSQL, leitura do `.env` e verificador de SQL. O ambiente `.venv` é só deste projeto e não vai para o GitHub.
+O script cria um PostgreSQL temporário, aplica as migrações, testa e apaga tudo. Não toca no Supabase.
 
-Verificar o estilo do SQL: `.venv/Scripts/sqlfluff lint dbt/models`
+| Para | Comando |
+|---|---|
+| Verificar o estilo do SQL | `.venv/Scripts/sqlfluff lint dbt/models` |
+| Atualizar a camada analítica no Supabase | `.venv/Scripts/dotenv run -- .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt` |
 
-Usar o dbt no Supabase, com o `.env` preenchido: `.venv/Scripts/dotenv run -- .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt`
+O segundo comando usa as credenciais do `.env`; copie de `.env.example`.
 
-O script cria um banco temporário, usa dados fictícios e apaga tudo no final.
+## Estrutura
+
+```text
+supabase/migrations   estrutura e segurança do banco
+supabase/seed.sql     catálogo de treinos e exercícios
+dbt/models            staging e marts
+dbt/tests             testes de conciliação e duplicidade
+testes                teste completo em banco temporário
+consultas             consultas de estudo
+docs/decisoes.md      por que cada escolha foi feita
+.github/workflows     integração contínua
+```
+
+## Situação
+
+- [x] Modelo do banco, segurança e catálogo
+- [x] Camada dbt com testes
+- [x] Integração contínua
+- [x] Banco criado no Supabase
+- [ ] Camada analítica publicada no Supabase
+- [ ] Aplicativo ligado ao banco
+- [ ] Painel no Power BI
 
 ## Documentação
 
@@ -56,4 +129,4 @@ O script cria um banco temporário, usa dados fictícios e apaga tudo no final.
 
 ## Privacidade
 
-O repositório não contém dados pessoais nem senhas. Histórico de treino fica em `privado/` e credenciais em `.env`, ambos fora do Git.
+O repositório não contém histórico pessoal nem senhas: eles ficam em `privado/` e no `.env`, ambos fora do Git. As orientações dos exercícios são uma adaptação pessoal e não substituem avaliação profissional.
