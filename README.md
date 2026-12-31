@@ -35,10 +35,16 @@ flowchart LR
 Precisa de PostgreSQL 17 no PATH, Python 3.12 e bash (no Windows, Git Bash).
 
 ```bash
-python -m venv ~/.venvs/ficha-treino
-~/.venvs/ficha-treino/Scripts/python -m pip install -r requirements.txt   # Linux/Mac: bin/python
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt   # Linux/Mac: .venv/bin/python
 bash testes/rodar.sh
 ```
+
+`requirements.txt` lista todas as ferramentas Python, com versões fixas: dbt, conexão com o PostgreSQL, leitura do `.env` e verificador de SQL. O ambiente `.venv` é só deste projeto e não vai para o GitHub.
+
+Verificar o estilo do SQL: `.venv/Scripts/sqlfluff lint dbt/models`
+
+Usar o dbt no Supabase, com o `.env` preenchido: `.venv/Scripts/dotenv run -- .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt`
 
 O script cria um banco temporário, usa dados fictícios e apaga tudo no final.
 

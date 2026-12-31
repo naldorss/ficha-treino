@@ -6,6 +6,7 @@ with limites as (
         select data_treino from {{ ref('stg_sessoes') }}
     ) datas
 )
+
 select dia::date as data,
        extract(year from dia)::int   as ano,
        extract(month from dia)::int  as mes,

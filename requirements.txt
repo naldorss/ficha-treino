@@ -1,1 +1,12 @@
-dbt-postgres>=1.9,<2
+# Ferramentas do projeto. Instalar: .venv\Scripts\python -m pip install -r requirements.txt
+
+# Transformação dos dados (dbt) e conexão com o PostgreSQL/Supabase
+dbt-core==1.12.8
+dbt-postgres==1.11.0
+psycopg2-binary==2.9.13
+
+# Leitura das credenciais do arquivo .env
+python-dotenv[cli]==1.2.5
+
+# Padrão de escrita do SQL
+sqlfluff==4.6.1
