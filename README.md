@@ -119,11 +119,13 @@ docs/decisoes.md      por que cada escolha foi feita
 - [x] Banco criado no Supabase
 - [ ] Camada analítica publicada no Supabase
 - [ ] Aplicativo ligado ao banco
+- [ ] Ingestão em Python, agendamento e monitoramento
 - [ ] Painel no Power BI
 
 ## Documentação
 
 - [Decisões de arquitetura](docs/decisoes.md)
+- [Roadmap de engenharia de dados](docs/roadmap.md)
 - [Trilha de aprendizado](TRILHA.md)
 - Dicionário de dados: `dbt docs generate` e `dbt docs serve`
 
