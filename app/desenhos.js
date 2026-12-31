@@ -1,5 +1,5 @@
 "use strict";
-// Desenhos dos exercícios, sem rosto. Cada posição diz onde ficam quadril, mãos e pés;
+// Bonecos dos exercícios, usados onde ainda não há imagem em app/img. Cada posição diz onde ficam quadril, mãos e pés;
 // cotovelos e joelhos são calculados. O chão fica em y = 150.
 const DESENHOS=(()=>{
   const BRACO=[22,21],PERNA=[31,31],TRONCO=42;
@@ -90,3 +90,18 @@ const DESENHOS=(()=>{
     return s;
   };
 })();
+
+// Imagens com o músculo em destaque (geradas com IA e conferidas uma a uma), pelo nome exato do exercício.
+const IMAGENS={
+  "Flexão de braço":"flexao","Supino em pé com tubo":"supino","Desenvolvimento de ombros com tubo":"ombro","Elevação lateral com tubo":"lateral","Tríceps com tubo":"triceps",
+  "Sentar e levantar com tubo":"sentar-tubo","Extensão de joelho sentado":"extensao","Ponte com uma perna":"ponte-uma","Panturrilha no degrau":"panturrilha",
+  "Abdução de quadril com mini band":"abducao","Agachamento parado na parede":"parede","Agachamento com tubo":"agachamento","Afundo para trás":"afundo","Afundo com tubo":"afundo-tubo",
+  "Aula Rafael Andrade":"mobilidade","Caminhada":"caminhada","Aula TSFit":"aquecimento",
+  "Remada em pé com tubo":"remada","Puxada alta com tubo":"puxada","Puxada para o rosto com tubo":"rosto","Rosca bíceps com tubo":"rosca","Rosca martelo com tubo":"martelo","Prancha lateral":"prancha-lateral",
+  "Stiff com tubo":"stiff","Sentar e levantar com uma perna mais forte":"sentar-uma","Remada sentada com tubo":"remada-chao","Prancha":"prancha"
+};
+function ilustra(nome){
+  if(!Object.hasOwn(IMAGENS,nome))return DESENHOS(nome);
+  const i=document.createElement("img");i.className="desenho";i.alt="";i.width=960;i.height=540;i.loading="lazy";
+  i.onerror=()=>i.replaceWith(DESENHOS(nome));i.src="img/"+IMAGENS[nome]+".jpg";return i;
+}

@@ -82,7 +82,7 @@ function player(v,nome){
   return el("div","quadro",f);
 }
 const minuto=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
-const capaDe=d=>DESENHOS((doDia(d).find(e=>!e.aquece&&e.series)||{nome:""}).nome);
+const capaDe=d=>ilustra((doDia(d).find(e=>!e.aquece&&e.series)||{nome:""}).nome);
 
 /* telas */
 function mostra(nome){
@@ -130,7 +130,7 @@ function treino(){
 function cartao(e,atualiza){
   const v=yt(e.video),corpo=el("div","corpo"),c=el("article","ex"+(e.series?"":" pular")),extras=el("div","extras");
   corpo.append(el("div","linha",el("h3","",e.nome),el("span","num",e.series>1?e.series+" x "+e.reps:e.reps)),el("p","",e.como),el("p","cuidado",e.cuidado));
-  const desenho=DESENHOS(e.nome);
+  const desenho=ilustra(e.nome);
   if(v){
     const q=botao("quadro",()=>q.replaceWith(player(v,e.nome)),desenho,el("span","tocar",icone("play"),v.t?"Ver no vídeo, "+minuto(v.t):"Ver vídeo"));q.setAttribute("aria-label","Ver vídeo de "+e.nome);c.append(q);
   }else c.append(el("div","quadro",desenho));

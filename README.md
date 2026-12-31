@@ -139,6 +139,10 @@ docs/decisoes.md      por que cada escolha foi feita
 - [Trilha de aprendizado](TRILHA.md)
 - Dicionário de dados: `dbt docs generate` e `dbt docs serve`
 
+## Imagens
+
+As imagens em `app/img` foram geradas com IA (Gemini) e conferidas uma a uma quanto ao movimento e ao músculo em destaque. Onde não há imagem, o aplicativo desenha um boneco por código (`app/desenhos.js`).
+
 ## Privacidade
 
 O repositório não contém histórico pessoal nem senhas: eles ficam em `privado/` e no `.env`, ambos fora do Git. As orientações dos exercícios são uma adaptação pessoal e não substituem avaliação profissional.
