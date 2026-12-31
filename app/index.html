@@ -1,30 +1,48 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de treino</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-512.png"><link rel="apple-touch-icon" href="icone-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <link rel="stylesheet" href="estilo.css"></head><body>
-<header><div class="in"><h1 id="tit">Ficha de treino</h1><p id="sub">Carregando...</p><div class="bar"><i id="pct" style="width:0"></i></div><p id="res"></p></div></header>
-<main class="in" id="login" hidden>
-<form id="form"><h2>Entrar</h2>
+<svg hidden>
+<symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-treino" viewBox="0 0 24 24"><path d="M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12"/></symbol>
+<symbol id="i-programa" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-evolucao" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+<symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></symbol>
+</svg>
+
+<main id="login" hidden>
+<form id="form"><h1>Ficha de treino</h1><p id="aviso-login">Entre para ver seus treinos.</p>
 <label for="email">E-mail</label><input type="email" id="email" autocomplete="username" required>
 <label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password" required>
-<button class="go" id="entrar">Entrar</button><p id="msglogin" class="err" role="alert"></p></form>
+<button class="cheio" id="entrar">Entrar</button><p id="msglogin" class="erro" role="alert"></p></form>
 </main>
-<main class="in" id="app" hidden>
-<nav id="dias" aria-label="Dias de treino"></nav>
-<div id="lista"></div>
-<h2>Como foi?</h2>
-<fieldset><legend>Dificuldade</legend><div class="seg" id="dif"></div></fieldset>
-<label for="dor">Dor no joelho, de 0 a 10</label><select id="dor"></select>
-<p id="aviso" class="err" hidden>Dor acima de 3: reduza no próximo treino. Se inchar, travar ou não passar, procure um ortopedista.</p>
-<label for="data">Data do treino</label><input type="date" id="data">
-<label for="obs">Observações</label><textarea id="obs" rows="3"></textarea>
-<button class="go" id="salvar">Concluir treino</button>
-<button class="plain" id="desfazer" hidden>Marcar como não feito</button>
-<p id="msg" role="status"></p>
-<button class="plain" id="sair">Sair da conta</button>
-</main>
-<div id="rest" hidden><div class="in"><span class="num" id="tempo"></span><button id="mais">+15 s</button><button id="pular">Pular</button></div></div>
+<main id="espera"><p id="estado" role="status">Carregando seus treinos...</p><button id="denovo" hidden>Tentar de novo</button></main>
+
+<div id="app" hidden>
+<main id="tela" tabindex="-1"></main>
+<div id="descanso" role="timer" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="arco" cx="22" cy="22" r="19" pathLength="100"/></svg>
+<p><span>Descanso</span><b id="tempo"></b></p><button id="mais">+15 s</button><button id="pular">Pular</button></div>
+<nav id="menu" aria-label="Principal"></nav>
+</div>
+
+<dialog id="fim" aria-labelledby="fim-t"><form id="fimform">
+<h2 id="fim-t">Como foi o treino?</h2><p id="fim-r"></p>
+<fieldset><legend>Dificuldade</legend><div class="tres" id="dif"></div></fieldset>
+<fieldset><legend>Dor no joelho</legend><div class="dor" id="dor"></div><p class="nota"><span>0 é sem dor</span><span>10 é a pior</span></p></fieldset>
+<p id="aviso" class="erro" hidden>Dor acima de 3: reduza no próximo treino. Se inchar, travar ou não passar, procure um ortopedista.</p>
+<label for="data">Data do treino</label><input type="date" id="data" required>
+<label for="obs">Observações</label><textarea id="obs" rows="2"></textarea>
+<p id="msg" class="erro" role="alert"></p>
+<button class="cheio" id="salvar">Salvar treino</button><button type="button" class="leve" id="voltar">Voltar ao treino</button>
+</form></dialog>
+<p id="toast" role="status" hidden></p>
 <script src="lib/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
