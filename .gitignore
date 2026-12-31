@@ -1,0 +1,13 @@
+# Dados pessoais e segredos nunca vão para o GitHub
+privado/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+node_modules/
+.venv/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/

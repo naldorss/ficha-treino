@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: app
+    description: Tabelas transacionais gravadas pelo aplicativo no Supabase.
+    schema: public
+    tables:
+      - name: treinos
+      - name: exercicios
+      - name: programacao
+      - name: sessoes
+      - name: sessao_exercicios

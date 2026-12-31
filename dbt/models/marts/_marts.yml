@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: dim_treino
+    description: Tipos de treino do ciclo semanal, mais o aquecimento.
+    columns:
+      - {name: treino_id, description: Chave do treino., tests: [unique, not_null]}
+  - name: dim_exercicio
+    description: Exercícios de cada treino.
+    columns:
+      - {name: exercicio_id, description: Chave do exercício., tests: [unique, not_null]}
+      - {name: deve_fazer, description: Falso para movimentos que devem ser pulados., tests: [not_null]}
+  - name: dim_calendario
+    description: Uma linha por dia, da primeira à última data do programa.
+    columns:
+      - {name: data, tests: [unique, not_null]}
+  - name: fct_treinos
+    description: Um dia programado por pessoa, feito ou não.
+    columns:
+      - {name: programacao_id, tests: [unique, not_null]}
+      - name: treino_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_treino'), field: treino_id}}
+      - name: data_prevista
+        tests:
+          - relationships: {arguments: {to: ref('dim_calendario'), field: data}}
+      - name: dificuldade
+        tests:
+          - accepted_values: {arguments: {values: ['Fácil', 'Na medida', 'Difícil']}}
+      - {name: dor_joelho, description: "Dor de 0 a 10. Nulo significa não informada, não zero."}
+      - {name: atraso_dias, description: Dias entre o previsto e o feito. Negativo é antecipado.}
+  - name: fct_series
+    description: Um exercício por sessão realizada.
+    columns:
+      - name: exercicio_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_exercicio'), field: exercicio_id}}
+  - name: agg_semana
+    description: Resumo semanal de adesão, minutos e dor.
