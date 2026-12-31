@@ -35,8 +35,8 @@ flowchart LR
 Precisa de PostgreSQL 17 no PATH, Python 3.12 e bash (no Windows, Git Bash).
 
 ```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt   # Linux/Mac: .venv/bin/python
+python -m venv ~/.venvs/ficha-treino
+~/.venvs/ficha-treino/Scripts/python -m pip install -r requirements.txt   # Linux/Mac: bin/python
 bash testes/rodar.sh
 ```
 
