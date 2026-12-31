@@ -37,8 +37,8 @@ from (values
 ('Peito, ombros e tríceps',3,'Tiger bend de joelhos',3,'8','Descer os antebraços até o chão e voltar','Almofada embaixo dos joelhos','https://youtu.be/ylgTJluMlTE?t=242'),
 ('Peito, ombros e tríceps',4,'Posição de flexão parada, pés elevados',3,'30 s','Pés em um apoio firme, braços esticados','Subir no apoio devagar, sem pular','https://youtu.be/ylgTJluMlTE?t=385'),
 ('Peito, ombros e tríceps',5,'Avanço para a frente em posição de flexão',3,'12','Levar os ombros à frente das mãos e voltar','Pernas esticadas','https://youtu.be/ylgTJluMlTE?t=565'),
-('Peito, ombros e tríceps',6,'Flexão de joelhos, variação do vídeo',3,'8','Seguir a posição de mãos do vídeo','Almofada embaixo dos joelhos','https://youtu.be/ylgTJluMlTE?t=758'),
-('Peito, ombros e tríceps',7,'Flexão cruzada de joelhos',3,'8','Seguir o vídeo, alternando os lados','Almofada embaixo dos joelhos','https://youtu.be/ylgTJluMlTE?t=902'),
+('Peito, ombros e tríceps',6,'Flexão em X de joelhos',3,'8','Antebraços cruzados embaixo do peito, descer e voltar','Almofada embaixo dos joelhos','https://youtu.be/ylgTJluMlTE?t=758'),
+('Peito, ombros e tríceps',7,'Flexão crucifixo de joelhos',3,'8','Mãos bem abertas para os lados, descer o peito e voltar','Almofada embaixo dos joelhos','https://youtu.be/ylgTJluMlTE?t=902'),
 ('Peito, ombros e tríceps',8,'Flexão inclinada',3,'6','Mãos em um apoio firme, corpo reto','Pernas esticadas','https://youtu.be/ylgTJluMlTE?t=1045')
 ) as v (treino, ordem, nome, series, repeticoes, como_fazer, cuidado, video)
 join public.treinos t on t.nome = v.treino;

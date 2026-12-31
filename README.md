@@ -155,7 +155,7 @@ A composição dos alimentos vem da TACO, 4ª edição (NEPA/UNICAMP, 2011), que
 
 ## Imagens
 
-As imagens em `app/img` foram geradas com IA (Gemini) e conferidas uma a uma quanto ao movimento e ao músculo em destaque. Onde não há imagem, o aplicativo desenha um boneco por código (`app/desenhos.js`).
+As imagens em `app/img` foram geradas com IA (Gemini) e conferidas uma a uma quanto ao movimento e ao músculo em destaque. Onde ainda não há imagem, o cartão mostra só o vídeo.
 
 ## Privacidade
 
