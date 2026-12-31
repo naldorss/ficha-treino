@@ -8,3 +8,4 @@
 6. **Dor nula não é zero.** Nulo significa não informada e fica fora da média.
 7. **Observações fora da camada analítica.** É texto livre e pessoal.
 8. **Carga completa a cada execução.** O volume é pequeno; incremental só traria complexidade.
+9. **Sessão salva por função no banco.** `salvar_sessao` grava sessão e exercícios na mesma transação e pode ser repetida sem duplicar.

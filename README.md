@@ -102,6 +102,7 @@ O segundo comando usa as credenciais do `.env`; copie de `.env.example`.
 
 ```text
 supabase/migrations   estrutura e segurança do banco
+app                   aplicativo web, sem etapa de build
 supabase/seed.sql     catálogo de treinos e exercícios
 dbt/models            staging e marts
 dbt/tests             testes de conciliação e duplicidade
@@ -117,8 +118,9 @@ docs/decisoes.md      por que cada escolha foi feita
 - [x] Camada dbt com testes
 - [x] Integração contínua
 - [x] Banco criado no Supabase
-- [ ] Camada analítica publicada no Supabase
-- [ ] Aplicativo ligado ao banco
+- [x] Camada analítica publicada no Supabase
+- [x] Aplicativo ligado ao banco
+- [ ] Aplicativo publicado na internet
 - [ ] Ingestão em Python, agendamento e monitoramento
 - [ ] Painel no Power BI
 

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de treino</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilo.css"></head><body>
+<header><div class="in"><h1 id="tit">Ficha de treino</h1><p id="sub">Carregando...</p><div class="bar"><i id="pct" style="width:0"></i></div><p id="res"></p></div></header>
+<main class="in" id="login" hidden>
+<form id="form"><h2>Entrar</h2>
+<label for="email">E-mail</label><input type="email" id="email" autocomplete="username" required>
+<label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password" required>
+<button class="go" id="entrar">Entrar</button><p id="msglogin" class="err" role="alert"></p></form>
+</main>
+<main class="in" id="app" hidden>
+<nav id="dias" aria-label="Dias de treino"></nav>
+<div id="lista"></div>
+<h2>Como foi?</h2>
+<fieldset><legend>Dificuldade</legend><div class="seg" id="dif"></div></fieldset>
+<label for="dor">Dor no joelho, de 0 a 10</label><select id="dor"></select>
+<p id="aviso" class="err" hidden>Dor acima de 3: reduza no próximo treino. Se inchar, travar ou não passar, procure um ortopedista.</p>
+<label for="data">Data do treino</label><input type="date" id="data">
+<label for="obs">Observações</label><textarea id="obs" rows="3"></textarea>
+<button class="go" id="salvar">Concluir treino</button>
+<button class="plain" id="desfazer" hidden>Marcar como não feito</button>
+<p id="msg" role="status"></p>
+<button class="plain" id="sair">Sair da conta</button>
+</main>
+<div id="rest" hidden><div class="in"><span class="num" id="tempo"></span><button id="mais">+15 s</button><button id="pular">Pular</button></div></div>
+<script src="lib/supabase-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${PGHOST:-}" in 127.0.0.1|localhost) ;; *) echo "Recusado: PGHOST precisa ser local"; exit 1 ;; esac
-export PGCLIENTENCODING=UTF8 PYTHONUTF8=1
+# PGSSLMODE: o dbt também lê o .env, e o banco local não usa criptografia
+export PGCLIENTENCODING=UTF8 PYTHONUTF8=1 PGSSLMODE=prefer
 sql() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 sql -f testes/00_simular_supabase.sql
 for f in supabase/migrations/*.sql; do sql -f "$f"; done

@@ -6,7 +6,7 @@ Cada fase só é marcada como concluída quando tem teste e documentação.
 |---|---|---|---|
 | 1 | Modelo transacional, restrições e RLS | PostgreSQL, segurança | Concluída |
 | 2 | Staging, modelo estrela, testes e CI | dbt, qualidade, Git | Concluída |
-| 3 | Aplicativo gravando no Supabase | Origem de dados real | A fazer |
+| 3 | Aplicativo gravando no Supabase | Origem de dados real | Em andamento: falta publicar |
 | 4 | Ingestão da planilha antiga em Python para um schema `raw`, repetível sem duplicar | Python, idempotência, ELT | A fazer |
 | 5 | Pipeline agendado: ingestão, dbt e testes | Orquestração, gestão de segredos | A fazer |
 | 6 | Registro de execuções, frescor dos dados e alerta de falha | Observabilidade | A fazer |

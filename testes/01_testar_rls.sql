@@ -15,10 +15,27 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
+-- salvar_sessao: repetir o mesmo dia atualiza, não duplica
+do $$ declare p bigint; x jsonb; begin
+  select id into p from public.programacao;
+  select jsonb_agg(jsonb_build_object('exercicio_id', id, 'series_feitas', 1, 'carga', '')) into x
+    from public.exercicios where nome in ('Aula TSFit', 'Prancha');
+  perform public.salvar_sessao(p, date '2027-01-04', 'Difícil', 2::smallint, ' ', x);
+  perform public.salvar_sessao(p, date '2027-01-05', 'Na medida', null, 'ok', x);
+  assert (select count(*) from public.sessoes) = 1, 'sessão duplicada';
+  assert (select count(*) from public.sessao_exercicios) = 2, 'exercícios duplicados';
+  assert (select dificuldade from public.sessoes) = 'Na medida', 'sessão não atualizada';
+  perform set_config('teste.programacao', p::text, true);
+end $$;
+
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
 do $$ declare n int; begin
   assert (select count(*) from public.programacao) = 0, 'B viu programação da A';
   assert (select count(*) from public.sessoes) = 0, 'B viu sessões da A';
+  begin
+    perform public.salvar_sessao(current_setting('teste.programacao')::bigint, date '2027-01-06', 'Fácil', null, '', '[]');
+    assert false, 'B salvou no treino da A';
+  exception when insufficient_privilege or foreign_key_violation then null; end;
   delete from public.sessoes; get diagnostics n = row_count; assert n = 0, 'B apagou sessão da A';
   begin
     insert into public.programacao (user_id, dia, data_prevista, treino_id, duracao_min)
