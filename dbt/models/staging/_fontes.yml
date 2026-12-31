@@ -9,3 +9,7 @@ sources:
       - name: programacao
       - name: sessoes
       - name: sessao_exercicios
+      - name: receitas
+      - name: refeicoes
+      - name: pesagens
+      - name: metas_alimentares

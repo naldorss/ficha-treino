@@ -12,6 +12,7 @@
 <symbol id="i-treino" viewBox="0 0 24 24"><path d="M6 6v12M3 9v6M18 6v12M21 9v6M6 12h12"/></symbol>
 <symbol id="i-programa" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
 <symbol id="i-evolucao" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol>
+<symbol id="i-alimentacao" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6z"/></symbol>
 <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></symbol>
@@ -52,9 +53,22 @@
 <p id="msg" class="erro" role="alert"></p>
 <button class="cheio" id="salvar">Salvar treino</button><button type="button" class="leve" id="voltar">Voltar ao treino</button>
 </form></dialog>
+<dialog id="peso" aria-labelledby="peso-t"><form id="pesoform">
+<h2 id="peso-t">Peso e meta</h2><p>Só você vê o seu peso.</p>
+<label for="kg">Peso, em kg</label><input id="kg" inputmode="decimal" autocomplete="off" required>
+<label for="gkg">Proteína por quilo de peso, por dia</label><select id="gkg"><option value="1.4">1,4 g</option><option value="1.6">1,6 g (mais usado para ganhar massa)</option><option value="1.8">1,8 g</option><option value="2">2,0 g</option></select>
+<p id="msgpeso" class="erro" role="alert"></p>
+<button class="cheio">Salvar</button><button type="button" class="leve" data-fecha>Cancelar</button></form></dialog>
+<dialog id="outra" aria-labelledby="outra-t"><form id="outraform">
+<h2 id="outra-t">Outra refeição</h2><p>Para o que não está nas ideias. A proteína costuma estar no rótulo.</p>
+<label for="oque">O que você comeu</label><input id="oque" maxlength="80" autocomplete="off" required>
+<label for="gprot">Proteína, em gramas</label><input id="gprot" inputmode="decimal" autocomplete="off" required>
+<p id="msgoutra" class="erro" role="alert"></p>
+<button class="cheio">Salvar refeição</button><button type="button" class="leve" data-fecha>Cancelar</button></form></dialog>
 <p id="toast" role="status" hidden></p>
 <script src="lib/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
 <script src="desenhos.js"></script>
 <script src="app.js"></script>
+<script src="alimentacao.js"></script>
 </body></html>

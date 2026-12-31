@@ -1,0 +1,53 @@
+-- Alimentação: conta da proteína, limites e isolamento entre pessoas. Nada fica gravado.
+begin;
+insert into auth.users values ('00000000-0000-0000-0000-0000000000a1'), ('00000000-0000-0000-0000-0000000000b2');
+do $$ begin
+  assert (select count(*) from public.receitas) = 14, 'deveria haver 14 receitas';
+  assert (select count(*) from public.receitas r where not exists
+    (select from public.receita_ingredientes i where i.receita_id = r.id)) = 0, 'receita sem ingrediente';
+  assert (select count(*) from public.alimentos a where not exists
+    (select from public.receita_ingredientes i where i.alimento_id = a.id)) = 0, 'alimento sem uso';
+end $$;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+do $$ declare f smallint; begin
+  select id into f from public.receitas where nome = 'Arroz, feijão, frango e salada';
+  -- 120 x 32,0% + 150 x 2,5% + 140 x 4,8% + 30 x 1,3% + 80 x 1,1% = 50,14
+  perform public.registrar_receita(date '2027-01-04', 'almoco', f, 1);
+  perform public.registrar_receita(date '2027-01-04', 'janta', f, 0.5);
+  assert (select array_agg(proteina_g order by id) from public.refeicoes) = array[50.1, 25.1], 'proteína errada';
+  insert into public.refeicoes (data, refeicao, descricao, proteina_g) values (date '2027-01-04', 'lanche', 'Pastel', 9);
+  insert into public.pesagens (data, peso_kg) values (date '2027-01-04', 80);
+  insert into public.pesagens (data, peso_kg) values (date '2027-01-04', 79.5)
+    on conflict (user_id, data) do update set peso_kg = excluded.peso_kg;
+  insert into public.metas_alimentares (g_por_kg) values (1.8);
+  assert (select peso_kg from public.pesagens) = 79.5, 'pesagem não atualizou';
+  begin perform public.registrar_receita(date '2027-01-04', 'almoco', 999::smallint, 1); assert false, 'aceitou receita inexistente';
+  exception when raise_exception then null; end;
+  begin perform public.registrar_receita(date '2027-01-04', 'almoco', f, 9); assert false, 'aceitou 9 porções';
+  exception when check_violation then null; end;
+  begin update public.metas_alimentares set g_por_kg = 3; assert false, 'aceitou meta fora da faixa';
+  exception when check_violation then null; end;
+  begin update public.alimentos set proteina_100g = 1; assert false, 'catálogo deveria ser só leitura';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+do $$ declare n int; begin
+  assert (select count(*) from public.refeicoes) + (select count(*) from public.pesagens)
+    + (select count(*) from public.metas_alimentares) = 0, 'B viu dados da A';
+  delete from public.refeicoes; get diagnostics n = row_count; assert n = 0, 'B apagou refeição da A';
+  begin
+    insert into public.pesagens (user_id, data, peso_kg) values ('00000000-0000-0000-0000-0000000000a1', date '2027-01-05', 70);
+    assert false, 'B gravou em nome da A';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set local role anon;
+do $$ begin perform count(*) from public.receitas; assert false, 'visitante leu as receitas';
+exception when insufficient_privilege then null; end $$;
+do $$ begin perform public.registrar_receita(date '2027-01-04', 'almoco', 1::smallint, 1); assert false, 'visitante registrou refeição';
+exception when insufficient_privilege then null; end $$;
+rollback;
+\echo ALIMENTACAO OK

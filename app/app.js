@@ -8,7 +8,7 @@ const botao=(classe,acao,...filhos)=>{const b=el("button",classe,...filhos);b.ty
 
 const CARGAS=["Sem carga","Tubo amarelo","Tubo verde","Tubo vermelho","Tubo azul","Tubo preto","Dois tubos","Caneleira"];
 const DIFICULDADES=["Fácil","Na medida","Difícil"];
-const TELAS=[["inicio","Início"],["treino","Treino"],["programa","Programa"],["evolucao","Evolução"]];
+const TELAS=[["inicio","Início"],["treino","Treino"],["programa","Programa"],["alimentacao","Refeições"],["evolucao","Evolução"]];
 const FASES={1:"Base",2:"Massa",3:"Força e resistência"};
 
 const banco=supabase.createClient(CONFIG.url,CONFIG.chave);
@@ -87,7 +87,7 @@ const capaDe=d=>ilustra((doDia(d).find(e=>!e.aquece&&e.series)||{nome:""}).nome)
 /* telas */
 function mostra(nome){
   tela=nome;if(nome==="treino"&&!dia)escolhe(proximo()||D.dias[D.dias.length-1]);
-  const t=$("tela");t.className=nome;t.replaceChildren(...{inicio,treino,programa,evolucao}[nome]());
+  const t=$("tela");t.className=nome;t.replaceChildren(...{inicio,treino,programa,alimentacao,evolucao}[nome]());
   $("menu").replaceChildren(...TELAS.map(([id,rotulo])=>{const b=botao("",()=>mostra(id),icone(id),rotulo);if(id===nome)b.setAttribute("aria-current","page");return b}));
   scrollTo(0,0);t.focus({preventScroll:true});
 }

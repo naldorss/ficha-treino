@@ -11,7 +11,9 @@ sql -f testes/00_simular_supabase.sql
 for f in supabase/migrations/*.sql; do sql -f "$f"; done
 sql -f supabase/seed.sql
 sql -f supabase/seed_programas.sql
+sql -f supabase/seed_alimentacao.sql
 sql -o /dev/null -f testes/01_testar_rls.sql
+sql -o /dev/null -f testes/03_testar_alimentacao.sql
 sql -f testes/02_dados_ficticios.sql
 "${DBT:-dbt}" build --project-dir dbt --profiles-dir dbt
 sql -f consultas/01_primeiras_consultas.sql

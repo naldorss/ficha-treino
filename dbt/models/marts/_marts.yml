@@ -49,3 +49,16 @@ models:
     description: Séries feitas por grupo muscular em cada semana do programa. A meta é 10.
     columns:
       - {name: grupo_muscular, tests: [not_null]}
+  - name: fct_refeicoes
+    description: Uma refeição registrada, com a proteína calculada no dia do registro.
+    columns:
+      - {name: refeicao_id, tests: [unique, not_null]}
+      - {name: proteina_g, tests: [not_null]}
+      - name: refeicao
+        tests:
+          - accepted_values: {arguments: {values: ['cafe', 'almoco', 'lanche', 'janta']}}
+  - name: agg_proteina_dia
+    description: Proteína por dia e por pessoa, comparada com a meta. Só dias com registro.
+    columns:
+      - {name: data_refeicao, tests: [not_null]}
+      - {name: meta_g, description: "Peso mais recente até o dia x gramas por quilo. Nula sem pesagem."}

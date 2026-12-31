@@ -17,3 +17,9 @@
 ## Contas criadas pelo administrador
 
 O cadastro público continua desligado enquanto forem poucas pessoas. Para abrir, antes é preciso configurar um serviço de envio de e-mails (confirmação e recuperação de senha), pedir consentimento para guardar dados de saúde e permitir que a pessoa apague a própria conta.
+
+## Alimentação educativa, sem prescrição
+
+O aplicativo mostra uma faixa geral de proteína e ideias de refeição iguais para todos. Não monta plano alimentar: a prescrição dietética é privativa do nutricionista (Lei 8.234/1991), e o conselho da profissão orienta a fiscalização de aplicativos. Se isso mudar, um nutricionista precisa assinar a parte individual.
+
+A proteína de cada refeição é calculada no banco e gravada no registro. Se uma receita mudar depois, o histórico continua igual.

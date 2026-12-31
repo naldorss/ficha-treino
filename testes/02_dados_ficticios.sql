@@ -22,3 +22,10 @@ select s.id, e.id, e.series, e.series, 'Tubo verde',
 from public.sessoes s join public.programacao p on p.id = s.programacao_id
 join public.exercicios e on e.treino_id = p.treino_id
 where s.user_id = auth.uid() and e.series > 0;
+
+-- Alimentação da segunda pessoa: dois dias, um deles sem pesagem antes.
+select public.registrar_receita(d, r.refeicao, r.id, 1)
+from (values (date '2027-01-31'), (date '2027-02-01'), (date '2027-02-02')) x (d)
+join public.receitas r on r.nome in ('Ovos mexidos com pão e queijo', 'Arroz, feijão, frango e salada', 'Sopa de lentilha com frango');
+insert into public.refeicoes (data, refeicao, descricao, proteina_g) values (date '2027-02-02', 'lanche', 'Queijo', 10);
+insert into public.pesagens (data, peso_kg) values (date '2027-02-01', 70);
