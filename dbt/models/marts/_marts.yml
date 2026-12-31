@@ -38,3 +38,14 @@ models:
           - relationships: {arguments: {to: ref('dim_exercicio'), field: exercicio_id}}
   - name: agg_semana
     description: Resumo semanal de adesão, minutos e dor.
+  - name: fct_repeticoes
+    description: Uma série feita, com repetições e carga.
+    columns:
+      - {name: repeticoes, tests: [not_null]}
+      - name: exercicio_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_exercicio'), field: exercicio_id}}
+  - name: agg_musculo_semana
+    description: Séries feitas por grupo muscular em cada semana do programa. A meta é 10.
+    columns:
+      - {name: grupo_muscular, tests: [not_null]}

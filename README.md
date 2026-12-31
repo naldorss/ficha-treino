@@ -2,9 +2,11 @@
 
 [![testes](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml/badge.svg)](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml)
 
-Projeto de dados de ponta a ponta para acompanhar um programa de calistenia de 20 dias. Um aplicativo registra os treinos no Supabase (PostgreSQL), o dbt transforma os registros em um modelo estrela e um painel mostra constância, evolução e desconforto.
+Projeto de dados de ponta a ponta para acompanhar um programa de calistenia de 12 semanas. Um aplicativo registra os treinos no Supabase (PostgreSQL), o dbt transforma os registros em um modelo estrela e um painel mostra constância, evolução e desconforto.
 
-**Aplicativo:** <https://naldorss.github.io/ficha-treino/> (acesso só com login; o cadastro é fechado).
+**Aplicativo:** <https://naldorss.github.io/ficha-treino/> (acesso só com login; as contas são criadas pelo administrador).
+
+**Dois programas:** `padrao` e `joelho` (sem impacto nem agachamento profundo). Cada pessoa escolhe o seu no primeiro acesso, e o banco monta as 12 semanas em três fases: base, massa, força e resistência.
 
 **Tecnologias:** PostgreSQL 17, Supabase, dbt, SQL, Python, GitHub Actions e Power BI (próxima fase).
 
@@ -23,7 +25,7 @@ O controle começou em uma planilha. Ela mostrava o que foi feito, mas não resp
 flowchart LR
   A[Aplicativo no celular] -->|login e RLS| B[(Supabase<br>schema public)]
   B --> C[dbt staging<br>5 views]
-  C --> D[dbt marts<br>6 tabelas]
+  C --> D[dbt marts<br>8 tabelas]
   D --> E[Power BI]
   G[GitHub Actions] -.testa a cada push.-> B
   G -.-> D
@@ -51,11 +53,11 @@ erDiagram
 
 | Tabela | Uma linha é |
 |---|---|
-| `treinos` | Um tipo de treino do ciclo semanal, ou o aquecimento |
+| `treinos` | Um dia do ciclo semanal, por programa e fase, ou o aquecimento |
 | `exercicios` | Um exercício, com séries, repetições, orientação e vídeo |
 | `programacao` | Um dia do programa de uma pessoa |
 | `sessoes` | Um treino feito, com data, dificuldade e dor de 0 a 10 |
-| `sessao_exercicios` | As séries e a carga de um exercício em uma sessão |
+| `sessao_exercicios` | As séries, as repetições de cada série e a carga de um exercício em uma sessão |
 
 ### Camada analítica
 
@@ -63,20 +65,23 @@ erDiagram
 |---|---|
 | `fct_treinos` | Um dia programado por pessoa, feito ou não |
 | `fct_series` | Um exercício por sessão realizada |
+| `fct_repeticoes` | Uma série feita, com repetições e carga |
 | `dim_treino`, `dim_exercicio`, `dim_calendario` | Um treino, um exercício, um dia |
 | `agg_semana` | Uma semana do programa por pessoa |
+| `agg_musculo_semana` | Um grupo muscular por semana e por pessoa |
 
 | Indicador | Cálculo |
 |---|---|
 | Adesão | treinos feitos ÷ treinos previstos |
 | Atraso médio | média de data do treino − data prevista, em dias |
+| Séries por músculo | séries feitas na semana por grupo muscular; a meta é 10, seguindo a [diretriz de 2026 do ACSM](https://acsm.org/resistance-training-guidelines-update-2026/) |
 | Dor média | média das sessões com dor informada; em branco não conta como zero |
 
 ## Segurança e qualidade
 
 - **RLS em todas as tabelas:** cada pessoa só acessa os próprios registros, e quem não fez login não lê nada.
 - **Teste de isolamento:** uma segunda pessoa tenta ler, apagar e gravar dados da primeira, e o banco precisa impedir.
-- **17 testes no dbt:** unicidade, nulos, relacionamentos, valores aceitos e conciliação de sessões com a origem.
+- **Testes no dbt:** unicidade, nulos, relacionamentos, valores aceitos e conciliação de sessões e repetições com a origem.
 - **Integração contínua:** cada push recria o banco do zero, com dados fictícios, e roda tudo.
 
 ## Como rodar
@@ -106,7 +111,7 @@ O último comando usa as credenciais do `.env`; copie de `.env.example`.
 ```text
 supabase/migrations   estrutura e segurança do banco
 app                   aplicativo web, sem etapa de build
-supabase/seed.sql     catálogo de treinos e exercícios
+supabase/seed*.sql    catálogo de treinos e exercícios
 dbt/models            staging e marts
 dbt/tests             testes de conciliação e duplicidade
 testes                teste completo em banco temporário

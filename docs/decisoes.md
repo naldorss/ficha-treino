@@ -9,3 +9,11 @@
 7. **Observações fora da camada analítica.** É texto livre e pessoal.
 8. **Carga completa a cada execução.** O volume é pequeno; incremental só traria complexidade.
 9. **Sessão salva por função no banco.** `salvar_sessao` grava sessão e exercícios na mesma transação e pode ser repetida sem duplicar.
+
+## Repetições em uma coluna de lista
+
+`sessao_exercicios.repeticoes` guarda uma lista, como `{12,11,10}`, em vez de uma tabela com uma linha por série. O aplicativo grava e lê tudo de uma vez, e o banco confere se a lista tem uma posição por série feita. Na camada analítica, o dbt abre a lista em `fct_repeticoes`, com uma linha por série.
+
+## Contas criadas pelo administrador
+
+O cadastro público continua desligado enquanto forem poucas pessoas. Para abrir, antes é preciso configurar um serviço de envio de e-mails (confirmação e recuperação de senha), pedir consentimento para guardar dados de saúde e permitir que a pessoa apague a própria conta.

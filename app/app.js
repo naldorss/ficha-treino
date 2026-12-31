@@ -9,10 +9,10 @@ const botao=(classe,acao,...filhos)=>{const b=el("button",classe,...filhos);b.ty
 const CARGAS=["Sem carga","Tubo amarelo","Tubo verde","Tubo vermelho","Tubo azul","Tubo preto","Dois tubos","Caneleira"];
 const DIFICULDADES=["Fácil","Na medida","Difícil"];
 const TELAS=[["inicio","Início"],["treino","Treino"],["programa","Programa"],["evolucao","Evolução"]];
-const DESCANSO=60;
+const FASES={1:"Base",2:"Massa",3:"Força e resistência"};
 
 const banco=supabase.createClient(CONFIG.url,CONFIG.chave);
-let D=null,dia=null,st=null,tela="inicio",ocupado=false,fimDescanso=0,totalDescanso=DESCANSO,relogio=null;
+let D=null,dia=null,st=null,tela="inicio",ocupado=false,fimDescanso=0,totalDescanso=60,relogio=null;
 
 /* datas: sempre no fuso do aparelho */
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -28,20 +28,21 @@ const exige=r=>{if(r.error)throw r.error;return r.data};
 // O RLS do banco garante que só voltam os dados de quem entrou.
 async function lerDados(){
   const[p,e]=(await Promise.all([
-    banco.from("programacao").select("id,dia,semana,data_prevista,duracao_min,treinos(nome,aula,video_url),sessoes(data,dificuldade,dor_joelho,observacoes,sessao_exercicios(exercicio_id,series_feitas,carga))").order("dia"),
-    banco.from("exercicios").select("id,nome,series,repeticoes,como_fazer,cuidado_joelhos,video_url,ordem,treinos(nome)").order("ordem")
+    banco.from("programacao").select("id,dia,semana,data_prevista,duracao_min,leve,treino_id,treinos(nome,aula,video_url,programa,fase),sessoes(data,dificuldade,dor_joelho,observacoes,sessao_exercicios(exercicio_id,series_feitas,carga,repeticoes))").order("dia"),
+    banco.from("exercicios").select("id,nome,series,repeticoes,como_fazer,cuidado_joelhos,video_url,ordem,treino_id,rep_min,rep_max,descanso_seg,treinos(nome)").order("ordem")
   ])).map(exige);
   return{
     dias:p.map(d=>{
       const s=um(d.sessoes),x={dia:d.dia,id:d.id,semana:d.semana,prevista:d.data_prevista,min:d.duracao_min,
-        foco:d.treinos.nome,aula:d.treinos.aula,video:d.treinos.video_url,feito:!!s,data:s?s.data:"",
-        dif:s?s.dificuldade:"",dor:s?s.dor_joelho:null,obs:s&&s.observacoes||"",series:{},cargas:{}};
-      (s?s.sessao_exercicios:[]).forEach(l=>{x.series[l.exercicio_id]=l.series_feitas;x.cargas[l.exercicio_id]=l.carga||""});
+        foco:d.treinos.nome,treino:d.treino_id,leve:d.leve,programa:d.treinos.programa,fase:d.treinos.fase,aula:d.treinos.aula,video:d.treinos.video_url,feito:!!s,data:s?s.data:"",
+        dif:s?s.dificuldade:"",dor:s?s.dor_joelho:null,obs:s&&s.observacoes||"",series:{},cargas:{},reps:{}};
+      (s?s.sessao_exercicios:[]).forEach(l=>{x.series[l.exercicio_id]=l.series_feitas;x.cargas[l.exercicio_id]=l.carga||"";x.reps[l.exercicio_id]=l.repeticoes||[]});
       return x}),
-    exercicios:e.map(x=>({id:x.id,treino:x.treinos.nome,nome:x.nome,series:x.series,reps:x.repeticoes,como:x.como_fazer,cuidado:x.cuidado_joelhos,video:x.video_url}))
+    exercicios:e.map(x=>({id:x.id,treino:x.treino_id,aquece:x.treinos.nome==="Aquecimento",min:x.rep_min,max:x.rep_max,descanso:x.descanso_seg,nome:x.nome,series:x.series,reps:x.repeticoes,como:x.como_fazer,cuidado:x.cuidado_joelhos,video:x.video_url}))
   };
 }
-const doDia=d=>[...D.exercicios.filter(e=>e.treino==="Aquecimento"),...D.exercicios.filter(e=>e.treino===d.foco)];
+// Na semana leve, cada exercício tem metade das séries (a mesma conta do banco).
+const doDia=d=>[...D.exercicios.filter(e=>e.aquece),...D.exercicios.filter(e=>e.treino===d.treino)].map(e=>d.leve?{...e,series:Math.ceil(e.series/2)}:e);
 const contagem=(d,series)=>doDia(d).reduce((s,e)=>[s[0]+Math.min(series[e.id]||0,e.series),s[1]+e.series],[0,0]);
 const proximo=()=>D.dias.find(d=>!d.feito);
 const feitos=()=>D.dias.filter(d=>d.feito);
@@ -51,30 +52,37 @@ const chave=d=>"ficha-"+d.id;
 const ler=d=>{try{return JSON.parse(localStorage.getItem(chave(d)))}catch{return null}};
 const guarda=()=>{try{localStorage.setItem(chave(dia),JSON.stringify(st))}catch{}};
 const limpa=d=>{try{localStorage.removeItem(chave(d))}catch{}};
-const escolhe=d=>{dia=d;st=ler(d)||{s:{...d.series},c:{...d.cargas},dif:d.dif,dor:d.dor,obs:d.obs,data:d.data}};
+const escolhe=d=>{dia=d;st=ler(d)||{s:{...d.series},c:{...d.cargas},r:Object.fromEntries(Object.entries(d.reps).map(([k,v])=>[k,[...v]])),dif:d.dif,dor:d.dor,obs:d.obs,data:d.data};st.r=st.r||{}};
+
+/* progressão: compara com as últimas vezes do mesmo exercício, em qualquer fase */
+function anteriores(e){
+  const ids=new Set(D.exercicios.filter(x=>x.nome===e.nome).map(x=>x.id));
+  return feitos().filter(d=>d!==dia&&(!dia.feito||d.data<dia.data)).sort((a,b)=>a.data<b.data?1:-1).flatMap(d=>{
+    const id=Object.keys(d.reps).map(Number).find(k=>ids.has(k)&&d.reps[k].length);
+    return id?[{reps:d.reps[id],carga:d.cargas[id],dor:d.dor,series:d.series[id],leve:d.leve}]:[]});
+}
+const TUBOS=CARGAS.slice(1,6);
+function conselho(e,v){
+  if(!v.length)return"Primeira vez: escolha uma carga em que ainda sobrariam 2 ou 3 repetições.";
+  if(v[0].dor>3)return"Dor acima de 3 na última vez: use uma carga menor.";
+  const u=v.filter(x=>!x.leve).slice(0,2),cheio=x=>x.series>=Math.min(e.series,3)&&x.reps.every(r=>r>=e.max);
+  if(dia.leve||u.length<2||!u.every(cheio)||u[0].carga!==u[1].carga)return"";
+  const i=TUBOS.indexOf(u[0].carga);
+  return i<0?"Hora de evoluir: aumente a dificuldade.":i<TUBOS.length-1?"Hora de subir a carga: use o "+TUBOS[i+1].toLowerCase()+".":"Hora de subir a carga: use dois tubos.";
+}
 
 /* vídeos */
 function yt(url){
   const m=/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/.exec(url||"");
   return m&&{id:m[1],t:Number((/[?&]t=(\d+)/.exec(url)||[])[1]||0),url};
 }
-function foto(id){
-  const i=el("img");i.alt="";
-  const menor=()=>{i.onload=i.onerror=null;i.src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"};
-  i.onload=()=>{if(i.naturalWidth<=120)menor()};i.onerror=menor;
-  i.src="https://i.ytimg.com/vi/"+id+"/hq720.jpg";return i;
-}
 function player(v,nome){
   const f=el("iframe");f.title="Vídeo: "+nome;f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";
   f.src="https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=1&playsinline=1&rel=0&start="+v.t;
   return el("div","quadro",f);
 }
-// Quadro tirado do meio do vídeo: não tem o título escrito, como a miniatura costuma ter.
-function cena(id){
-  const i=el("img","cena");i.alt="";i.onerror=()=>i.remove();i.src="https://i.ytimg.com/vi/"+id+"/hq2.jpg";return i;
-}
 const minuto=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
-const capaDe=d=>{const v=yt(d.video)||doDia(d).filter(e=>e.treino===d.foco).map(e=>yt(e.video)).find(Boolean);return v?cena(v.id):null};
+const capaDe=d=>DESENHOS((doDia(d).find(e=>!e.aquece&&e.series)||{nome:""}).nome);
 
 /* telas */
 function mostra(nome){
@@ -88,6 +96,7 @@ const secao=(titulo,...x)=>el("section","sec lado",el("h2","",titulo),...x);
 const numero=(n,t)=>el("div","",el("span","num",n),el("span","",t));
 const plural=(n,a,b)=>n===1?a:b;
 
+const tituloSemana=d=>"Semana "+d.semana+(FASES[d.fase]?", "+FASES[d.fase].toLowerCase():"")+(d.leve?" (leve)":"");
 function inicio(){
   const p=proximo(),f=feitos(),sair=botao("",async()=>{await banco.auth.signOut();location.reload()},icone("sair"));sair.setAttribute("aria-label","Sair da conta");
   const topo=el("div","topo lado",el("p","",(t=>t[0].toUpperCase()+t.slice(1))(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}))),sair);
@@ -102,39 +111,50 @@ function inicio(){
     const b=botao((d.feito?"ok":"")+(d===p?" prox":""),()=>abre(d),semanaDia(d.prevista,"short"),el("b","",String(data(d.prevista).getDate())),el("i","",d.feito?icone("ok"):""));
     b.setAttribute("aria-label",quando(d.prevista)+": "+d.foco+(d.feito?", feito":""));return b}));
   const min=f.reduce((s,d)=>s+d.min,0);
-  return[topo,capa,secao("Semana "+ref.semana,semana),
+  return[topo,capa,secao(tituloSemana(ref),semana),
     secao("Seu programa",el("div","placar",numero(f.length+"/"+D.dias.length,plural(f.length,"treino feito","treinos feitos")),numero(String(min),"minutos treinados"),numero(String(D.dias.length-f.length),plural(D.dias.length-f.length,"treino restante","treinos restantes"))))];
 }
 
 function treino(){
-  const d=dia,vistos=new Set(),v=yt(d.video),capa=el("section","capa",capaDe(d),
+  const d=dia,v=yt(d.video),capa=el("section","capa",capaDe(d),
     el("p","quando","Dia "+d.dia+(d.feito?", feito em "+curta(d.data):", "+quando(d.prevista).toLowerCase())),el("h1","",d.foco),el("p","meta",d.min+" min. "+d.aula));
   const conta=el("span"),i=el("i"),andamento=el("div","andamento",conta,el("div","barra",i));
   const atualiza=()=>{const[a,b]=contagem(d,st.s);conta.textContent=a+" de "+b+" séries";i.style.width=(b?100*a/b:0)+"%"};atualiza();
-  const lista=doDia(d).map(e=>cartao(e,vistos,atualiza));
+  const lista=doDia(d).map(e=>cartao(e,atualiza));
   const fecho=el("div","fecho",botao("cheio",abreFim,d.feito?"Editar registro":"Concluir treino"));
   if(v){const a=el("a","leve",/^Parque/.test(d.aula)?"Aula reserva, para fazer em casa":"Abrir a aula completa no YouTube");a.href=v.url;a.target="_blank";a.rel="noopener";a.style.cssText="display:block;text-align:center;padding:14px";fecho.append(a)}
   if(d.feito)fecho.append(botao("leve",()=>desfaz(d),"Marcar como não feito"));
-  return[capa,andamento,...lista,fecho];
+  const aviso=d.leve?el("p","dica lado","Semana leve: metade das séries, para o corpo recuperar. Mantenha a carga."):null;
+  return[capa,andamento,aviso,...lista,fecho].filter(Boolean);
 }
-function cartao(e,vistos,atualiza){
+function cartao(e,atualiza){
   const v=yt(e.video),corpo=el("div","corpo"),c=el("article","ex"+(e.series?"":" pular")),extras=el("div","extras");
   corpo.append(el("div","linha",el("h3","",e.nome),el("span","num",e.series>1?e.series+" x "+e.reps:e.reps)),el("p","",e.como),el("p","cuidado",e.cuidado));
-  if(v&&!vistos.has(v.id)){
-    vistos.add(v.id);
-    const q=botao("quadro",()=>q.replaceWith(player(v,e.nome)),foto(v.id),el("span","tocar",icone("play"),"Ver vídeo"));q.setAttribute("aria-label","Ver vídeo de "+e.nome);c.append(q);
-  }else if(v){
-    const b=botao("",()=>{c.prepend(player(v,e.nome));b.remove()},icone("play"),v.t?"Ver no vídeo, "+minuto(v.t):"Ver vídeo");extras.append(b);
+  const desenho=DESENHOS(e.nome);
+  if(v){
+    const q=botao("quadro",()=>q.replaceWith(player(v,e.nome)),desenho,el("span","tocar",icone("play"),v.t?"Ver no vídeo, "+minuto(v.t):"Ver vídeo"));q.setAttribute("aria-label","Ver vídeo de "+e.nome);c.append(q);
+  }else c.append(el("div","quadro",desenho));
+  const v0=e.min?anteriores(e):[];
+  if(e.min){
+    const t=conselho(e,v0);
+    if(v0.length)corpo.append(el("p","ultima","Última vez: "+v0[0].reps.join(", ")+(v0[0].carga?", "+v0[0].carga.toLowerCase():"")));
+    if(t)corpo.append(el("p","dica",t));
   }
   if(e.series){
-    const g=el("div","series"),bs=[];
-    const pinta=()=>bs.forEach((b,i)=>{const on=(st.s[e.id]||0)>i;b.setAttribute("aria-pressed",String(on));b.replaceChildren(e.series===1?(on?"Feito":"Marcar como feito"):on?icone("ok"):String(i+1))});
+    const g=el("div","series"),bs=[],ajuste=el("div","ajuste"),reps=()=>st.r[e.id]=st.r[e.id]||[];
+    // Com repetições, cada série marcada mostra quantas foram; a última pode ser corrigida.
+    const sugere=i=>reps()[i-1]||v0[0]?.reps[i]||v0[0]?.reps[v0[0].reps.length-1]||e.min;
+    const muda=x=>{const r=reps();r[r.length-1]=Math.min(100,Math.max(1,r[r.length-1]+x));guarda();pinta()};
+    const pinta=()=>{const n=st.s[e.id]||0;
+    if(e.min){ajuste.hidden=!n;if(n){$n.textContent="Série "+n+": "+reps()[n-1]+" repetições"}}
+    bs.forEach((b,i)=>{const on=n>i;b.setAttribute("aria-pressed",String(on));b.replaceChildren(e.series===1?(on?"Feito":"Marcar como feito"):on?(e.min?String(reps()[i]):icone("ok")):e.min?"Série "+(i+1):String(i+1));b.classList.toggle("falta",!on&&!!e.min)})};
+    const $n=el("b"),menos=botao("",()=>muda(-1),"−"),mais=botao("",()=>muda(1),"+");menos.setAttribute("aria-label","Uma repetição a menos em "+e.nome);mais.setAttribute("aria-label","Uma repetição a mais em "+e.nome);ajuste.append(menos,$n,mais);
     for(let i=1;i<=e.series;i++){
-      const b=botao(e.series===1?"uma":"",()=>{const antes=st.s[e.id]||0,n=antes>=i?i-1:i;st.s[e.id]=n;guarda();pinta();atualiza();if(n>antes&&n<e.series)descansa(DESCANSO)});
+      const b=botao(e.series===1?"uma":"",()=>{const antes=st.s[e.id]||0,n=antes>=i?i-1:i;st.s[e.id]=n;if(e.min){const r=reps();while(r.length<n)r.push(sugere(r.length));r.length=n}guarda();pinta();atualiza();if(n>antes&&n<e.series)descansa(e.descanso)});
       b.setAttribute("aria-label",e.nome+", série "+i+" de "+e.series);bs.push(b);g.append(b)}
-    pinta();corpo.append(g);
-    if(/tubo|Elevação/.test(e.nome)){
-      const s=el("select","",new Option("Carga usada",""),...CARGAS.map(x=>new Option(x,x)));s.setAttribute("aria-label","Carga usada em "+e.nome);s.value=st.c[e.id]||"";
+    pinta();corpo.append(g);if(e.min)corpo.append(ajuste);
+    if(/tubo|mini band|Elevação|Extensão/.test(e.nome)){
+      const s=el("select","",new Option("Carga usada",""),...CARGAS.map(x=>new Option(x,x)));s.setAttribute("aria-label","Carga usada em "+e.nome);if(st.c[e.id]===undefined&&v0.length&&v0[0].carga)st.c[e.id]=v0[0].carga;s.value=st.c[e.id]||"";
       s.onchange=()=>{st.c[e.id]=s.value;guarda()};extras.append(s)}
   }
   if(extras.children.length)corpo.append(extras);
@@ -145,7 +165,7 @@ function programa(){
   const p=proximo(),semanas=[...new Set(D.dias.map(d=>d.semana))];
   return[el("div","topo lado",el("h1","","Programa")),...semanas.map(s=>{
     const ds=D.dias.filter(d=>d.semana===s);
-    return secao("Semana "+s,...ds.map(d=>botao("item"+(d.feito?" ok":"")+(d===p?" prox":""),()=>abre(d),el("span","num",String(d.dia)),
+    return secao(tituloSemana(ds[0]),...ds.map(d=>botao("item"+(d.feito?" ok":"")+(d===p?" prox":""),()=>abre(d),el("span","num",String(d.dia)),
       el("span","",el("b","",d.foco),el("small","",d.feito?"Feito em "+curta(d.data)+", "+d.dif.toLowerCase():quando(d.prevista)+", "+d.min+" min")),
       d.feito?el("span","selo",icone("ok")):el("small","",d===p?"Próximo":""))))})];
 }
@@ -154,7 +174,7 @@ function evolucao(){
   const f=feitos(),n=D.dias.length,pct=n?Math.round(100*f.length/n):0,semanas=[...new Set(D.dias.map(d=>d.semana))];
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 100 100");svg.setAttribute("aria-hidden","true");
   [100,pct].forEach(x=>{const c=document.createElementNS(NS,"circle");for(const[k,v]of Object.entries({cx:50,cy:50,r:44,pathLength:100,"stroke-dasharray":x+" 100"}))c.setAttribute(k,v);if(x)svg.append(c)});
-  const col=el("div","colunas",...semanas.map(s=>{const ds=D.dias.filter(d=>d.semana===s),k=ds.filter(d=>d.feito).length,i=el("i");i.style.height=100*k/ds.length+"%";return el("div","",el("div","poste",i),el("b","",k+" de "+ds.length),el("small","","Semana "+s))}));col.style.setProperty("--n",semanas.length);
+  const col=el("div","colunas",...semanas.map(s=>{const ds=D.dias.filter(d=>d.semana===s),k=ds.filter(d=>d.feito).length,i=el("i");i.style.height=100*k/ds.length+"%";return el("div","",el("div","poste",i),el("b","",semanas.length>6?String(k):k+" de "+ds.length),el("small","",semanas.length>6?String(s):"Semana "+s))}));if(semanas.length>6)col.classList.add("muitas");col.style.setProperty("--n",semanas.length);
   const cargas=[];
   D.exercicios.forEach(e=>{const u=f.filter(d=>d.cargas[e.id]).map(d=>d.cargas[e.id]);if(u.length)cargas.push(el("div","reg",el("span","",e.nome),el("span","",u.length>1&&u[0]!==u[u.length-1]?u[0]+" → "+u[u.length-1]:u[u.length-1])))});
   const dor=f.filter(d=>d.dor!=null);
@@ -162,7 +182,7 @@ function evolucao(){
   return[el("div","topo lado",el("h1","","Evolução")),
     el("section","lado anel",el("div","",svg,el("span","num",pct+"%")),el("div","",el("h2","",f.length+" de "+n+" treinos"),el("p","",f.reduce((s,d)=>s+d.min,0)+" minutos treinados até agora"))),
     secao("Treinos por semana",col),
-    secao("Dor no joelho",...(dor.length?dor.slice().reverse().map(d=>el("div","reg",el("span","",curta(d.data)+", "+d.foco),el("span","",d.dor+" de 10"))):[el("p","vazio","Informe a dor ao concluir um treino para acompanhar aqui.")])),
+    ...(D.dias.some(d=>d.programa!=="padrao")?[secao("Dor no joelho",...(dor.length?dor.slice().reverse().map(d=>el("div","reg",el("span","",curta(d.data)+", "+d.foco),el("span","",d.dor+" de 10"))):[el("p","vazio","Informe a dor ao concluir um treino para acompanhar aqui.")]))]:[]),
     secao("Cargas",...(cargas.length?cargas:[el("p","vazio","Escolha a carga nos exercícios com tubo para ver a progressão.")])),
     secao("Histórico",...(linhas.length?linhas:[el("p","vazio","Seu primeiro treino concluído aparece aqui.")]))];
 }
@@ -185,7 +205,7 @@ function opcoes(){
 }
 function abreFim(){
   const[a,b]=contagem(dia,st.s);$("fim-r").textContent=dia.foco+", "+a+" de "+b+" séries marcadas.";
-  $("data").value=st.data||hoje();$("obs").value=st.obs||"";$("msg").textContent="";opcoes();$("fim").showModal();
+  $("dorcampo").hidden=dia.programa==="padrao";$("data").value=st.data||hoje();$("obs").value=st.obs||"";$("msg").textContent="";opcoes();$("fim").showModal();
 }
 $("voltar").onclick=()=>$("fim").close();
 $("data").onchange=()=>{st.data=$("data").value;guarda()};
@@ -197,7 +217,7 @@ $("fimform").onsubmit=async ev=>{
   const d=dia,x=st;ocupado=true;$("salvar").disabled=true;$("salvar").textContent="Salvando...";$("msg").textContent="";
   try{
     exige(await banco.rpc("salvar_sessao",{p_programacao_id:d.id,p_data:$("data").value,p_dificuldade:x.dif,p_dor_joelho:x.dor??null,p_observacoes:x.obs||"",
-      p_exercicios:doDia(d).filter(e=>e.series).map(e=>({exercicio_id:e.id,series_feitas:x.s[e.id]||0,carga:x.c[e.id]||""}))}));
+      p_exercicios:doDia(d).filter(e=>e.series).map(e=>({exercicio_id:e.id,series_feitas:x.s[e.id]||0,carga:x.s[e.id]?x.c[e.id]||"":"",...(e.min&&x.s[e.id]?{repeticoes:x.r[e.id]}:{})}))}));
     limpa(d);dia=null;fimDescanso=0;
     try{D=await lerDados()}catch{location.reload();return}
     $("fim").close();mostra("inicio");avisa("Treino salvo");
@@ -212,6 +232,19 @@ async function desfaz(d){
   ocupado=false;
 }
 
+/* primeiro acesso: escolher o programa */
+function comeco(){
+  const s=new Date();s.setDate(s.getDate()+(8-(s.getDay()||7))%7);
+  $("inicio").replaceChildren(...[0,1,2,3].map(i=>{const d=new Date(s);d.setDate(d.getDate()+7*i);return new Option(quando(iso(d)),iso(d))}));
+}
+$("novoform").onsubmit=async ev=>{
+  ev.preventDefault();const p=new FormData($("novoform")).get("programa");$("montar").disabled=true;$("msgnovo").textContent="";
+  try{exige(await banco.rpc("criar_programa",{p_programa:p,p_inicio:$("inicio").value}));await inicia()}
+  catch(e){$("msgnovo").textContent="Não consegui montar o programa. Confira a internet e tente de novo. ("+e.message+")"}
+  $("montar").disabled=false;
+};
+$("sairnovo").onclick=async()=>{await banco.auth.signOut();location.reload()};
+
 /* entrada */
 $("form").onsubmit=async ev=>{
   ev.preventDefault();$("entrar").disabled=true;$("msglogin").textContent="";
@@ -221,12 +254,12 @@ $("form").onsubmit=async ev=>{
   $("senha").value="";inicia();
 };
 async function inicia(){
-  const so=id=>["login","espera","app"].forEach(x=>{$(x).hidden=x!==id});
+  const so=id=>["login","espera","app","novo"].forEach(x=>{$(x).hidden=x!==id});
   so("espera");$("denovo").hidden=true;$("estado").textContent="Carregando seus treinos...";
   try{
     const r=await banco.auth.getSession();if(!r.data.session){so("login");return}
     D=await lerDados();
-    if(!D.dias.length){$("estado").textContent="Nenhum treino programado para esta conta.";return}
+    if(!D.dias.length){comeco();so("novo");return}
     so("app");mostra("inicio");
   }catch(e){$("estado").textContent="Não consegui carregar os treinos. Confira a internet. ("+e.message+")";$("denovo").hidden=false}
 }

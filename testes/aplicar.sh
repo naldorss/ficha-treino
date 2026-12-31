@@ -10,6 +10,7 @@ sql() { psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 sql -f testes/00_simular_supabase.sql
 for f in supabase/migrations/*.sql; do sql -f "$f"; done
 sql -f supabase/seed.sql
+sql -f supabase/seed_programas.sql
 sql -o /dev/null -f testes/01_testar_rls.sql
 sql -f testes/02_dados_ficticios.sql
 "${DBT:-dbt}" build --project-dir dbt --profiles-dir dbt

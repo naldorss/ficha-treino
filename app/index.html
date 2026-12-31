@@ -23,6 +23,16 @@
 <label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password" required>
 <button class="cheio" id="entrar">Entrar</button><p id="msglogin" class="erro" role="alert"></p></form>
 </main>
+<main id="novo" hidden>
+<form id="novoform"><h1>Seu programa</h1><p class="sub">12 semanas, de segunda a sexta, para ganhar massa e resistência.</p>
+<fieldset class="escolha"><legend>Qual combina com você?</legend>
+<label><input type="radio" name="programa" value="padrao" required><span><b>Padrão</b>Pernas com agachamento e afundo. Para quem não tem problema no joelho.</span></label>
+<label><input type="radio" name="programa" value="joelho"><span><b>Joelho protegido</b>Sem impacto nem agachamento profundo, com registro da dor a cada treino.</span></label></fieldset>
+<label for="inicio">Começar em</label><select id="inicio"></select>
+<p class="sub">Tem dor, lesão, doença do coração, está grávida ou parou há muito tempo? Converse com um médico antes de começar.</p>
+<p id="msgnovo" class="erro" role="alert"></p>
+<button class="cheio" id="montar">Montar meu programa</button><button type="button" class="leve" id="sairnovo">Sair</button></form>
+</main>
 <main id="espera"><p id="estado" role="status">Carregando seus treinos...</p><button id="denovo" hidden>Tentar de novo</button></main>
 
 <div id="app" hidden>
@@ -35,7 +45,7 @@
 <dialog id="fim" aria-labelledby="fim-t"><form id="fimform">
 <h2 id="fim-t">Como foi o treino?</h2><p id="fim-r"></p>
 <fieldset><legend>Dificuldade</legend><div class="tres" id="dif"></div></fieldset>
-<fieldset><legend>Dor no joelho</legend><div class="dor" id="dor"></div><p class="nota"><span>0 é sem dor</span><span>10 é a pior</span></p></fieldset>
+<fieldset id="dorcampo"><legend>Dor no joelho</legend><div class="dor" id="dor"></div><p class="nota"><span>0 é sem dor</span><span>10 é a pior</span></p></fieldset>
 <p id="aviso" class="erro" hidden>Dor acima de 3: reduza no próximo treino. Se inchar, travar ou não passar, procure um ortopedista.</p>
 <label for="data">Data do treino</label><input type="date" id="data" required>
 <label for="obs">Observações</label><textarea id="obs" rows="2"></textarea>
@@ -45,5 +55,6 @@
 <p id="toast" role="status" hidden></p>
 <script src="lib/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
+<script src="desenhos.js"></script>
 <script src="app.js"></script>
 </body></html>
