@@ -4,6 +4,8 @@
 
 Projeto de dados de ponta a ponta para acompanhar um programa de calistenia de 20 dias. Um aplicativo registra os treinos no Supabase (PostgreSQL), o dbt transforma os registros em um modelo estrela e um painel mostra constância, evolução e desconforto.
 
+**Aplicativo:** <https://naldorss.github.io/ficha-treino/> (acesso só com login; o cadastro é fechado).
+
 **Tecnologias:** PostgreSQL 17, Supabase, dbt, SQL, Python, GitHub Actions e Power BI (próxima fase).
 
 ## O problema
@@ -94,9 +96,10 @@ O script cria um PostgreSQL temporário, aplica as migrações, testa e apaga tu
 | Para | Comando |
 |---|---|
 | Verificar o estilo do SQL | `.venv/Scripts/sqlfluff lint dbt/models` |
+| Abrir o aplicativo no computador | `.venv/Scripts/python -m http.server 8932 --directory app` |
 | Atualizar a camada analítica no Supabase | `.venv/Scripts/dotenv run -- .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt` |
 
-O segundo comando usa as credenciais do `.env`; copie de `.env.example`.
+O último comando usa as credenciais do `.env`; copie de `.env.example`.
 
 ## Estrutura
 
@@ -109,7 +112,7 @@ dbt/tests             testes de conciliação e duplicidade
 testes                teste completo em banco temporário
 consultas             consultas de estudo
 docs/decisoes.md      por que cada escolha foi feita
-.github/workflows     integração contínua
+.github/workflows     testes e publicação do aplicativo
 ```
 
 ## Situação
@@ -120,7 +123,7 @@ docs/decisoes.md      por que cada escolha foi feita
 - [x] Banco criado no Supabase
 - [x] Camada analítica publicada no Supabase
 - [x] Aplicativo ligado ao banco
-- [ ] Aplicativo publicado na internet
+- [x] Aplicativo publicado no GitHub Pages
 - [ ] Ingestão em Python, agendamento e monitoramento
 - [ ] Painel no Power BI
 
