@@ -98,7 +98,8 @@ const IMAGENS={
   "Abdução de quadril com mini band":"abducao","Agachamento parado na parede":"parede","Agachamento com tubo":"agachamento","Afundo para trás":"afundo","Afundo com tubo":"afundo-tubo",
   "Aula Rafael Andrade":"mobilidade","Caminhada":"caminhada","Aula TSFit":"aquecimento",
   "Remada em pé com tubo":"remada","Puxada alta com tubo":"puxada","Puxada para o rosto com tubo":"rosto","Rosca bíceps com tubo":"rosca","Rosca martelo com tubo":"martelo","Prancha lateral":"prancha-lateral",
-  "Stiff com tubo":"stiff","Sentar e levantar com uma perna mais forte":"sentar-uma","Remada sentada com tubo":"remada-chao","Prancha":"prancha"
+  "Stiff com tubo":"stiff","Sentar e levantar com uma perna mais forte":"sentar-uma","Remada sentada com tubo":"remada-chao","Prancha":"prancha",
+  "Barra fixa":"barra-fixa","Mergulho nas paralelas":"paralelas","Remada na barra baixa":"remada-barra-baixa","Flexão diamante":"flexao-diamante","Flexão com pés elevados":"flexao-pes-elevados"
 };
 function ilustra(nome){
   if(!Object.hasOwn(IMAGENS,nome))return DESENHOS(nome);
