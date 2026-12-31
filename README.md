@@ -1,4 +1,4 @@
-# Ficha de treino
+# Calistreino
 
 [![testes](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml/badge.svg)](https://github.com/naldorss/ficha-treino/actions/workflows/testes.yml)
 
