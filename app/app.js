@@ -123,9 +123,9 @@ function treino(){
   const lista=doDia(d).map(e=>cartao(e,atualiza));
   const fecho=el("div","fecho",botao("cheio",abreFim,d.feito?"Editar registro":"Concluir treino"));
   if(v){const a=el("a","leve",/^Parque/.test(d.aula)?"Aula reserva, para fazer em casa":"Abrir a aula completa no YouTube");a.href=v.url;a.target="_blank";a.rel="noopener";a.style.cssText="display:block;text-align:center;padding:14px";fecho.append(a)}
-  if(d.feito)fecho.append(botao("leve",()=>desfaz(d),"Marcar como não feito"));
+  const desmarca=d.feito?el("div","desmarca lado",botao("",()=>desfaz(d),"Desmarcar este dia")):null;
   const aviso=d.leve?el("p","dica lado","Semana leve: metade das séries, para o corpo recuperar. Mantenha a carga."):null;
-  return[capa,andamento,aviso,...lista,fecho].filter(Boolean);
+  return[capa,desmarca,andamento,aviso,...lista,fecho].filter(Boolean);
 }
 function cartao(e,atualiza){
   const v=yt(e.video),corpo=el("div","corpo"),c=el("article","ex"+(e.series?"":" pular")),extras=el("div","extras");
@@ -225,10 +225,10 @@ $("fimform").onsubmit=async ev=>{
   finally{ocupado=false;$("salvar").disabled=false;$("salvar").textContent="Salvar treino"}
 };
 async function desfaz(d){
-  if(ocupado||!confirm("Apagar o registro deste treino?"))return;
+  if(ocupado||!confirm("Desmarcar o dia "+d.dia+", "+d.foco+"? O registro deste treino será apagado."))return;
   ocupado=true;
-  try{exige(await banco.from("sessoes").delete().eq("programacao_id",d.id));limpa(d);D=await lerDados();abre(D.dias.find(y=>y.id===d.id));avisa("Treino marcado como não feito")}
-  catch(e){avisa("Não consegui apagar. Confira a internet.")}
+  try{exige(await banco.from("sessoes").delete().eq("programacao_id",d.id));limpa(d);D=await lerDados();abre(D.dias.find(y=>y.id===d.id));avisa("Dia "+d.dia+" desmarcado")}
+  catch(e){avisa("Não consegui desmarcar. Confira a internet.")}
   ocupado=false;
 }
 

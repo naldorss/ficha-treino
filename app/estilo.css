@@ -79,6 +79,7 @@ legend{margin-top:0}
 .ex a{display:inline-block;padding:10px 18px;color:var(--mudo)}
 .pular{background:transparent;border:1px solid var(--linha)}
 .fecho{padding:24px 16px 0}
+.desmarca{padding-top:14px}.desmarca button{width:100%;background:var(--peca)}
 
 .series .falta{font-size:15px;font-weight:650;color:var(--mudo)}
 .ajuste{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center;text-align:center;margin-top:10px}
