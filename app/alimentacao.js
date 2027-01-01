@@ -14,16 +14,17 @@ const decimal=t=>{const s=t.trim().replace(",",".");return /^\d+(\.\d+)?$/.test(
 const horaDe=()=>{const h=new Date().getHours();return h<11?"cafe":h<16?"almoco":"janta"};
 
 async function lerComida(){
-  const n=++pedido,dia=comidaDia,[r,m,p,c]=(await Promise.all([
+  const n=++pedido,dia=comidaDia,[r,m,p,c,l]=(await Promise.all([
     A?{data:A.receitas}:banco.from("receitas").select("id,nome,refeicao,onde,minutos,preparo,receita_ingredientes(ordem,gramas,medida,alimentos(nome,proteina_100g))").order("id"),
     banco.from("metas_alimentares").select("g_por_kg"),
     // O peso mais recente até o dia; antes da primeira pesagem, vale a primeira.
     banco.from("pesagens").select("data,peso_kg").lte("data",dia).order("data",{ascending:false}).limit(1).then(x=>x.error||x.data.length?x:banco.from("pesagens").select("data,peso_kg").order("data").limit(1)),
-    banco.from("refeicoes").select("id,refeicao,descricao,porcoes,proteina_g").eq("data",dia).order("id")
+    banco.from("refeicoes").select("id,refeicao,descricao,porcoes,proteina_g").eq("data",dia).order("id"),
+    A?{data:A.alimentos}:banco.from("alimentos").select("id,nome,proteina_100g,medida,medida_g").not("medida","is",null)
   ])).map(exige);
   if(n!==pedido)return;
   const receitas=A?r:r.map(x=>{const itens=x.receita_ingredientes.sort((a,b)=>a.ordem-b.ordem);return{...x,itens,proteina:itens.reduce((s,i)=>s+i.gramas*i.alimentos.proteina_100g/100,0)}});
-  A={receitas,dia,porKg:m.length?Number(m[0].g_por_kg):1.6,peso:p.length?Number(p[0].peso_kg):null,comidas:c};
+  A={receitas,alimentos:A?l:l.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR")),dia,porKg:m.length?Number(m[0].g_por_kg):1.6,peso:p.length?Number(p[0].peso_kg):null,comidas:c};
 }
 async function atualizaComida(){
   try{await lerComida();if(tela==="alimentacao")pintaComida()}
@@ -94,10 +95,39 @@ $("pesoform").onsubmit=async ev=>{
     return r.error?r:banco.from("metas_alimentares").upsert({g_por_kg:Number($("gkg").value)},{onConflict:"user_id"})},"Meta atualizada");
   if(erro)$("msgpeso").textContent=erro;else if(erro==="")$("peso").close();
 };
-function abreOutra(){$("outraform").reset();$("msgoutra").textContent="";$("outra").showModal()}
+let itens=[];
+const qtd=n=>String(n).replace(".",",");
+function abreOutra(){
+  itens=[];$("manualform").reset();$("manual").open=false;$("msgoutra").textContent=$("msgmanual").textContent="";
+  $("outra-r").textContent="Vai entrar em "+REFEICOES.find(r=>r[0]===comidaQual)[1]+", "+quando(A.dia).toLowerCase()+".";
+  $("alimento").replaceChildren(new Option("Escolha na lista",""),...A.alimentos.map(a=>new Option(a.nome,a.id)));pintaItens();$("outra").showModal();
+}
+function pintaItens(){
+  const total=itens.reduce((s,i)=>s+i.q*i.a.medida_g*i.a.proteina_100g/100,0);
+  $("itens").replaceChildren(...itens.map(i=>{
+    const s=el("select","",...[.5,1,1.5,2,2.5,3,4,5,6,7,8,9,10].map(n=>new Option(n===.5?"Meia":qtd(n)+"x",n)));s.value=String(i.q);s.setAttribute("aria-label","Quantidade de "+i.a.nome);
+    s.onchange=()=>{i.q=Number(s.value);pintaItens()};
+    const x=botao("",()=>{itens=itens.filter(y=>y!==i);pintaItens()},"×");x.type="button";x.setAttribute("aria-label","Tirar "+i.a.nome);
+    return el("div","item-comida",el("span","",el("b","",i.a.nome),el("small","",i.a.medida+" ("+i.a.medida_g+(/^Leite/.test(i.a.nome)?"\u00a0ml)":"\u00a0g)"))),s,x)}),
+    itens.length?el("p","num",g(total)+" de proteína"):el("p","vazio","Escolha cada alimento e ajuste a quantidade. Eu faço a conta."));
+  $("salvaoutra").disabled=!itens.length;
+}
+$("alimento").onchange=()=>{
+  const a=A.alimentos.find(x=>String(x.id)===$("alimento").value);$("alimento").value="";$("msgoutra").textContent="";
+  if(!a)return;
+  if(itens.some(i=>i.a.id===a.id)){$("msgoutra").textContent=a.nome+" já está na lista. Mude a quantidade.";return}
+  if(itens.length>=12){$("msgoutra").textContent="São no máximo 12 alimentos por vez.";return}
+  itens.push({a,q:1});pintaItens();
+};
 $("outraform").onsubmit=async ev=>{
-  ev.preventDefault();const p=decimal($("gprot").value),t=$("oque").value.trim();
-  if(!t||!(p>=0&&p<=300)){$("msgoutra").textContent="Escreva o que comeu e a proteína em gramas, de 0 a 300.";return}
-  const erro=await grava(()=>banco.from("refeicoes").insert({data:A.dia,refeicao:comidaQual,descricao:t,proteina_g:Math.round(p*10)/10}),"Refeição registrada");
+  ev.preventDefault();if(!itens.length)return;
+  const erro=await grava(()=>banco.rpc("registrar_alimentos",{p_data:A.dia,p_refeicao:comidaQual,p_itens:itens.map(i=>({alimento_id:i.a.id,quantidade:i.q}))}),"Refeição registrada");
   if(erro)$("msgoutra").textContent=erro;else if(erro==="")$("outra").close();
+};
+$("manualform").onsubmit=async ev=>{
+  ev.preventDefault();const p=decimal($("gprot").value),t=$("oque").value.trim();
+  if(!t||!(p>=0&&p<=300)){$("msgmanual").textContent="Escreva o nome e a proteína em gramas, de 0 a 300.";return}
+  if(p>60&&!confirm(qtd(p)+" g de proteína é mais do que um prato grande de carne costuma ter. É mesmo a proteína, e não o peso da comida?"))return;
+  const erro=await grava(()=>banco.from("refeicoes").insert({data:A.dia,refeicao:comidaQual,descricao:t,proteina_g:Math.round(p*10)/10}),"Refeição registrada");
+  if(erro)$("msgmanual").textContent=erro;else if(erro==="")$("outra").close();
 };

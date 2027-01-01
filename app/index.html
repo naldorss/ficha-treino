@@ -59,12 +59,20 @@
 <label for="gkg">Proteína por quilo de peso, por dia</label><select id="gkg"><option value="1.4">1,4 g</option><option value="1.6">1,6 g (mais usado para ganhar massa)</option><option value="1.8">1,8 g</option><option value="2">2,0 g</option></select>
 <p id="msgpeso" class="erro" role="alert"></p>
 <button class="cheio">Salvar</button><button type="button" class="leve" data-fecha>Cancelar</button></form></dialog>
-<dialog id="outra" aria-labelledby="outra-t"><form id="outraform">
-<h2 id="outra-t">Outra refeição</h2><p>Para o que não está nas ideias. A proteína costuma estar no rótulo.</p>
-<label for="oque">O que você comeu</label><input id="oque" maxlength="80" autocomplete="off" required>
-<label for="gprot">Proteína, em gramas</label><input id="gprot" inputmode="decimal" autocomplete="off" required>
+<dialog id="outra" aria-labelledby="outra-t">
+<h2 id="outra-t">O que você comeu?</h2><p id="outra-r"></p>
+<form id="outraform">
+<label for="alimento">Adicionar alimento</label><select id="alimento"></select>
+<div id="itens"></div>
 <p id="msgoutra" class="erro" role="alert"></p>
-<button class="cheio">Salvar refeição</button><button type="button" class="leve" data-fecha>Cancelar</button></form></dialog>
+<button class="cheio" id="salvaoutra">Salvar refeição</button></form>
+<details id="manual"><summary>Não achei na lista</summary><form id="manualform">
+<label for="oque">Nome da comida</label><input id="oque" maxlength="80" autocomplete="off" required>
+<label for="gprot">Proteína, em gramas</label><input id="gprot" inputmode="decimal" autocomplete="off" aria-describedby="gprot-d" required>
+<p id="gprot-d" class="sub">Use o número de proteína do rótulo, não o peso da comida.</p>
+<p id="msgmanual" class="erro" role="alert"></p>
+<button class="cheio">Salvar só esta comida</button></form></details>
+<button type="button" class="leve" data-fecha>Cancelar</button></dialog>
 <p id="toast" role="status" hidden></p>
 <script src="lib/supabase-2.121.0.js"></script>
 <script src="config.js"></script>

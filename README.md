@@ -61,7 +61,7 @@ erDiagram
 | `programacao` | Um dia do programa de uma pessoa |
 | `sessoes` | Um treino feito, com data, dificuldade e dor de 0 a 10 |
 | `sessao_exercicios` | As séries, as repetições de cada série e a carga de um exercício em uma sessão |
-| `alimentos` | Um alimento, com proteína e energia por 100 g |
+| `alimentos` | Um alimento, com proteína e energia por 100 g e uma medida caseira |
 | `receitas`, `receita_ingredientes` | Uma ideia de refeição e cada ingrediente dela |
 | `refeicoes` | Uma refeição registrada por uma pessoa |
 | `pesagens`, `metas_alimentares` | O peso em um dia e a meta de proteína de uma pessoa |
@@ -151,7 +151,7 @@ docs/decisoes.md      por que cada escolha foi feita
 
 ## Alimentação
 
-A composição dos alimentos vem da TACO, 4ª edição (NEPA/UNICAMP, 2011), que permite a reprodução com citação da fonte. O leite líquido não tem valor na tabela e usa uma referência de rótulo. As receitas seguem o [Guia Alimentar para a População Brasileira](https://bvsms.saude.gov.br/bvs/publicacoes/guia_alimentar_populacao_brasileira_2ed.pdf). Os pratos de restaurante usam medidas a olho. São ideias gerais e não substituem um nutricionista.
+A composição dos alimentos vem da TACO, 4ª edição (NEPA/UNICAMP, 2011), que permite a reprodução com citação da fonte. O leite líquido não tem valor na tabela e usa uma referência de rótulo. As receitas seguem o [Guia Alimentar para a População Brasileira](https://bvsms.saude.gov.br/bvs/publicacoes/guia_alimentar_populacao_brasileira_2ed.pdf). As medidas caseiras e os pratos de restaurante são aproximados. São ideias gerais e não substituem um nutricionista.
 
 ## Imagens
 

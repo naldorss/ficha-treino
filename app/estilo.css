@@ -129,6 +129,11 @@ legend{margin-top:0}
 .receita ul{margin:0 0 12px;padding:0;list-style:none}.receita li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--linha)}.receita li span:last-child{color:var(--mudo);text-align:right}
 .comer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:14px}.comer .cheio{min-height:50px}
 .sec .outra{width:100%;margin-top:12px}
+.item-comida{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha)}
+.item-comida b{font-weight:650}.item-comida small{display:block;color:var(--mudo);font-size:14px}.item-comida select{margin:0}.item-comida button{padding:0;background:transparent;font-size:22px;color:var(--mudo)}
+#itens{margin:10px 0}#itens .num{color:var(--cor);font-size:24px;margin-top:14px}#itens .vazio,#gprot-d{color:var(--mudo)}#gprot-d{font-size:15px;margin-top:6px}
+#manual summary{min-height:44px;display:flex;align-items:center;margin-top:10px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#salvaoutra:disabled{opacity:.45}
 .guia p{margin-bottom:12px}.guia a{color:var(--tinta)}.guia .sub{font-size:15px}
 
 #menu{position:fixed;inset:auto 0 0;z-index:5;background:#17181c;border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px max(4px,calc(50vw - 340px)) max(8px,env(safe-area-inset-bottom))}

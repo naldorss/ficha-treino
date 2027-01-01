@@ -13,6 +13,7 @@ sql -f supabase/seed.sql
 sql -f supabase/seed_programas.sql
 sql -f supabase/seed_alimentacao.sql
 sql -f supabase/seed_restaurante.sql
+sql -f supabase/seed_medidas.sql
 sql -o /dev/null -f testes/01_testar_rls.sql
 sql -o /dev/null -f testes/03_testar_alimentacao.sql
 sql -f testes/02_dados_ficticios.sql
