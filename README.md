@@ -127,7 +127,7 @@ dbt/tests             testes de conciliação e duplicidade
 testes                teste completo em banco temporário
 consultas             consultas de estudo
 docs/decisoes.md      por que cada escolha foi feita
-.github/workflows     testes e publicação do aplicativo
+.github/workflows     testes, publicação do aplicativo e dbt agendado
 ```
 
 ## Situação
@@ -139,7 +139,8 @@ docs/decisoes.md      por que cada escolha foi feita
 - [x] Camada analítica publicada no Supabase
 - [x] Aplicativo ligado ao banco
 - [x] Aplicativo publicado no GitHub Pages
-- [ ] Ingestão em Python, agendamento e monitoramento
+- [x] dbt agendado todos os dias no GitHub Actions
+- [ ] Ingestão em Python e monitoramento
 - [ ] Painel no Power BI
 
 ## Documentação

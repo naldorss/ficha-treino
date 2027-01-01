@@ -9,5 +9,6 @@ ficha_treino:
       user: "{{ env_var('PGUSER') }}"
       password: "{{ env_var('PGPASSWORD') }}"
       dbname: "{{ env_var('PGDATABASE', 'postgres') }}"
+      role: "{{ env_var('DBT_ROLE', '') }}" # no computador, o administrador trabalha como dbt_agendador
       schema: analytics
       threads: 4

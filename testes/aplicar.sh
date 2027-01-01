@@ -17,7 +17,8 @@ sql -f supabase/seed_medidas.sql
 sql -f supabase/seed_cardapios.sql
 sql -o /dev/null -f testes/01_testar_rls.sql
 sql -o /dev/null -f testes/03_testar_alimentacao.sql
+sql -o /dev/null -f testes/04_testar_papel_dbt.sql
 sql -f testes/02_dados_ficticios.sql
-"${DBT:-dbt}" build --project-dir dbt --profiles-dir dbt
+DBT_ROLE=dbt_agendador "${DBT:-dbt}" build --project-dir dbt --profiles-dir dbt
 sql -f consultas/01_primeiras_consultas.sql
 sql -f consultas/02_conferir_cardapios.sql

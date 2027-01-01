@@ -1,0 +1,26 @@
+# Roda o dbt no Supabase todo dia, sem ninguém precisar lembrar.
+name: atualizar-analise
+on:
+  schedule:
+    - cron: "17 6 * * *" # minuto 17, hora 6 em UTC = 3h17 em Brasília, todos os dias
+  workflow_dispatch: # cria o botão "Run workflow", para rodar à mão
+permissions: {contents: read}
+concurrency: {group: dbt-producao, cancel-in-progress: false} # nunca duas execuções ao mesmo tempo
+jobs:
+  dbt:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: dbt build --project-dir dbt --profiles-dir dbt
+        env: # só este passo enxerga a senha
+          PGHOST: aws-0-sa-east-1.pooler.supabase.com
+          PGPORT: "5432"
+          PGUSER: dbt_agendador.gevnjxpgumszlellrjee
+          PGPASSWORD: ${{ secrets.DBT_SENHA }} # fica no cofre do GitHub, nunca no código
+          PGDATABASE: postgres
+          PGSSLMODE: require

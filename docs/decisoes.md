@@ -23,3 +23,7 @@ O cadastro público continua desligado enquanto forem poucas pessoas. Para abrir
 O aplicativo mostra uma faixa geral de proteína e ideias de refeição iguais para todos. Não monta plano alimentar: a prescrição dietética é privativa do nutricionista (Lei 8.234/1991), e o conselho da profissão orienta a fiscalização de aplicativos. Se isso mudar, um nutricionista precisa assinar a parte individual.
 
 A proteína de cada refeição é calculada no banco e gravada no registro. Se uma receita mudar depois, o histórico continua igual.
+
+## Análise atualizada todo dia, com um usuário próprio
+
+O GitHub Actions roda o dbt de madrugada. O usuário `dbt_agendador` lê as tabelas de origem e escreve só em `analytics`: a senha de administrador do banco não sai do computador. O `bypassrls` é necessário porque a análise soma todas as pessoas; por isso o acesso dele a `public` é só de leitura.
