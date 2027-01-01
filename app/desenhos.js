@@ -10,9 +10,10 @@ const IMAGENS={
   "Barra fixa":"barra-fixa","Mergulho nas paralelas":"paralelas","Remada na barra baixa":"remada-barra-baixa","Flexão diamante":"flexao-diamante","Flexão com pés elevados":"flexao-pes-elevados",
   // primeira semana (programa inicial)
   "Flexão normal":"flexao","Flexão diamante de joelhos":"flexao-diamante-joelhos","Flexão em X de joelhos":"flexao-x","Flexão crucifixo de joelhos":"flexao-crucifixo","Tiger bend de joelhos":"tiger-bend",
-  "Flexão inclinada":"flexao-inclinada","Posição de flexão parada, pés elevados":"flexao-pes-elevados",
-  "Panturrilha em pé":"panturrilha",
-  "Aula LH Calistenia":"flexao","No lugar da prancha corrida: prancha parada":"prancha","Simulador de caminhada ou caminhada":"caminhada"
+  "Flexão inclinada":"flexao-inclinada","Posição de flexão parada, pés elevados":"parada-pes-elevados",
+  "Panturrilha em pé":"panturrilha-pe","Sentar e levantar da cadeira":"sentar-levantar","No lugar dos agachamentos: sentar e levantar da cadeira":"sentar-levantar",
+  "Ponte de glúteos":"ponte","Elevação da perna esticada":"perna-esticada","Elevação lateral da perna":"perna-lateral","Postura da criança":"crianca","Alongamento final deitado":"alongamento-final","Avanço para a frente em posição de flexão":"avanco-flexao",
+  "Aula LH Calistenia":"aula-costas","No lugar da prancha corrida: prancha parada":"prancha","Simulador de caminhada ou caminhada":"caminhada"
 };
 function ilustra(nome){
   if(!Object.hasOwn(IMAGENS,nome))return null;
